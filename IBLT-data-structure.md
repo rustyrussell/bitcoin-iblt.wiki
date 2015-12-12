@@ -34,14 +34,14 @@ The IBLT consists of an array of txslices (buckets in this context) and an equal
     For each bucket
     	subtract count
     	if count == 1
-    		add bucket index to todo[OURS]
-    	if count == -1
     		add bucket index to todo[THEIRS]
+    	if count == -1
+    		add bucket index to todo[OURS]
     
     find a todo with lowest frag_offset. If there are both OURS and THEIRS todos, we will select OURS, because we can     peal off more from the iblt using that todo.
     
     if OURS 
-    	Find the corresponding tx and remove all slices for that tx
+    	Find the corresponding tx and add back all slices for that tx.
     if THEIRS
     	remove slice
     
