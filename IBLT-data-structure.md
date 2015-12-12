@@ -38,14 +38,22 @@ The IBLT consists of an array of txslices (buckets in this context) and an equal
     	if count == -1
     		add bucket index to todo[OURS]
     
-    find a todo with lowest frag_offset. If there are both OURS and THEIRS todos, we will select OURS, because we can     peal off more from the iblt using that todo. We want the smallest frag_offset to reduce probability of hitting a false positive. A very high frag_offset indicates that we probably have a false positive. A false positive will have a frag_base at a random distance from its fragid.
+    find a todo with lowest frag_offset. If there are both OURS and 
+    THEIRS todos, we will select OURS, because we can peal off more 
+    from the iblt using that todo. We want the smallest frag_offset 
+    to reduce probability of hitting a false positive. A very high 
+    frag_offset indicates that we probably have a false positive. A 
+    false positive will have a frag_base at a random distance from 
+    its fragid.
     
     if OURS 
-    	Find the corresponding tx and add back all slices for that tx.
+    	Find the corresponding tx and add back all slices for 
+        that tx.
     if THEIRS
     	remove slice
     
-    While removing/adding a slice, check the counter and add todos accordingly as we go.
+    While removing/adding a slice, check the counter and add todos 
+    accordingly as we go.
 
 Rusty, could you please fact check this?
 
