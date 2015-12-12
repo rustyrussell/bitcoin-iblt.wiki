@@ -21,6 +21,30 @@ The reason for hashing txidbits into fragid is that it will provide us with a ke
 
 The IBLT consists of an array of txslices (buckets in this context) and an equally big array of counters, one for each bucket. Adding a txslice to a bucket will bitwise XOR the whole 72 byte slice with the bucket and increase the counter by one.
 
-## List entries
+## Recover block
 
-Rusty, could you please explain your while loop in recover_block? I tried really hard, but failed.
+    todo[OURS]: array of sets of bucket indices where count == -1
+    todo[THEIRS]: array of sets of bucket indices where count == 1
+    the arrays indices corresponds to the frag_offset (i) when frag_offset<=8, then they're grouped by exponent.
+    
+    recover block:
+    
+    For each bucket
+    	subtract slices
+    For each bucket
+    	subtract count
+    	if count == 1
+    		add bucket index to todo[OURS]
+    	if count == -1
+    		add bucket index to todo[THEIRS]
+    
+    find a todo with lowest frag_offset. If there are both OURS and THEIRS todos, we will select OURS, because we can     peal off more from the iblt using that todo.
+    
+    if OURS 
+    	Find the corresponding tx and remove all slices for that tx
+    if THEIRS
+    	remove slice
+    
+    While removing/adding a slice, check the counter and add todos accordingly.
+
+Rusty, could you please fact check this?
