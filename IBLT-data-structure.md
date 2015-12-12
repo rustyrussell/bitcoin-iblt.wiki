@@ -23,4 +23,4 @@ The IBLT consists of an array of txslices (buckets in this context) and an equal
 
 ## List entries
 
-todo
+Rusty, could you please explain your while loop in recover_block? I tried really hard, but failed.
