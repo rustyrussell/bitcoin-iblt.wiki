@@ -53,32 +53,33 @@ Rusty, could you please fact check this?
 
 * We can reduce the counter from 4 to 1 byte. After IBLT subtraction, all counters should be close to 0. If a few counters wrap around (unlikely), then we will probably to fine anyway.
 * Possibly reduce txidbits to 4 bytes.
-* If we hit a false positive THEIRS, we won't notice. We will happily put it in the todo[THEIRS] and remove it from the iblt.
+
+If we hit a false positive THEIRS, we won't notice. We will happily put it in the todo[THEIRS] and remove it from the iblt.
 
     	while ((t = diff.next(s)) != iblt::NEITHER) {
-		if (t == iblt::OURS) {
-			auto it = pool.tx_by_txid48.find(s.get_txid48());
-			// If we can't find it, we're corrupt.
-			if (it == pool.tx_by_txid48.end()) {
-				return false;
+    		if (t == iblt::OURS) {
+    			auto it = pool.tx_by_txid48.find(s.get_txid48());
+    			// If we can't find it, we're corrupt.
+    			if (it == pool.tx_by_txid48.end()) {
+    				return false;
 
 Here I suggest that we don't return false. Instead we should remove the todo and continue with next t. It was obviously a false positive OURS.
 
-			} else {
-				// Remove entire tx.
-				diff.remove_our_tx(*it->second->btx, s.get_txid48());
-				// Make sure we make progress: remove it from consideration.
-				if (!pool.tx_by_txid48.erase(s.get_txid48()))
-					return false;
-			}
-		} else if (t == iblt::THEIRS) {
-			// Gave us the same slice twice?  Fail.
-			if (!slices.insert(s).second) {
-				return false;
-			}
-			diff.remove_their_slice(s);
+    			} else {
+    				// Remove entire tx.
+    				diff.remove_our_tx(*it->second->btx, s.get_txid48());
+    				// Make sure we make progress: remove it from consideration.
+    				if (!pool.tx_by_txid48.erase(s.get_txid48()))
+    					return false;
+    			}
+    		} else if (t == iblt::THEIRS) {
+    			// Gave us the same slice twice?  Fail.
+    			if (!slices.insert(s).second) {
+    				return false;
+    			}
+    			diff.remove_their_slice(s);
 
 Here we would detect most false positives by checking that removing s actually removes it from the bucket we are expecting. 
 
-		}
-        }
+    		}
+    	}
