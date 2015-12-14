@@ -113,10 +113,10 @@ Here we would detect most false positives by checking that removing s actually r
     hash1 = (u32)txid48;
     pos1 = hash1 % num_buckets;
     // We get remainder as a side effect of divide "for free" on most architectures.
-    // Add in 32 upper bits.
-    hash2 = (hash1 / num_buckets) + (u32)(txid48 >> 16);
-    pos2 = hash2 % num_buckets;
     // Add in 16 upper bits and 16 lower bits.
-    hash3 = (hash2 / num_buckets) + (u32)((txid48 >> 32) | ((txid48 & 0xFFFF) << 16);
+    hash2 = (hash1 / num_buckets) + (u32)((txid48 >> 32) | ((txid48 & 0xFFFF) << 16);
+    pos2 = hash2 % num_buckets;
+    // Add in 32 upper bits.
+    hash3 = (hash2 / num_buckets) + (u32)(txid48 >> 16);
     pos3 = hash3 % num_buckets;
 ```
