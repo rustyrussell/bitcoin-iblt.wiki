@@ -120,3 +120,11 @@ Here we would detect most false positives by checking that removing s actually r
     hash3 = (hash2 / num_buckets) + (u32)(txid48 >> 16);
     pos3 = hash3 % num_buckets;
 ```
+
+* We should also consider removing the counter alltogether. We are not interested in knowing how many items there are in a cell. We're just interested in knowing if it's a pure cell or not. That is handled by keyHashSum (or fragid in the Rusty's implementation). A cell is pure if the keyHashSum matches the hash of the keySum (or txidbits). If the we have the key in our mempool, we know it's a mempool-only, if not we know it's a block-ony. I (Kalle) suggest the following instead:
+
+```
+    txidbits 6 bytes | sliceindex 2 bytes | keyHashSum 2 bytes | value 64 bytes
+```
+
+Here I use an explicit sliceindex, and it will definately waste some space since most transactions are only a handfull of slices, but it's purpose is clear and we don't have to "guess" the purity of a cell since we're not overloading slice index with keyHashSum. With this design, we do not need the TODOs and can instead just iterate through the iblt and extract the first pure cell we find. The downside is that we occupy 2 more bytes per cell. I guess it boils down to transmitted bytes vs simplicity. I tend to lean towards simplicity. I'll run some simulations on this idea to validate that it actually works...
