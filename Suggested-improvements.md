@@ -51,10 +51,28 @@ Here we would detect most false positives by checking that removing s actually r
     pos3 = hash3 % num_buckets;
 ```
 
-* We should also consider removing the counter alltogether. We are not interested in knowing how many items there are in a cell. We're just interested in knowing if it's a pure cell or not. That is handled by keyHashSum (or fragid in the Rusty's implementation). A cell is pure if the keyHashSum matches the hash of the keySum (or txidbits). If the we have the key in our mempool, we know it's a mempool-only, if not we know it's a block-ony. I (Kalle) suggest the following instead:
+* We should also consider removing the counter alltogether. We are not interested in knowing how many items there are in a cell. We're just interested in knowing if it's a pure cell or not. That is handled by keyHashSum (or fragid in the Rusty's implementation). A cell is pure if the keyHashSum matches the hash of the keySum (or txidbits). I (Kalle) suggest the following instead:
 
 ```
     txidbits 6 bytes | sliceindex 2 bytes | keyHashSum 2 bytes | value 64 bytes
 ```
 
-Here I use an explicit sliceindex, and it will definately waste some space since most transactions are only a handfull of slices, but it's purpose is clear and we don't have to "guess" the purity of a cell since we're not overloading slice index with keyHashSum. With this design, we do not need the TODOs and can instead just iterate through the iblt and extract the first pure cell we find. The downside is that we occupy 2 more bytes per cell. I guess it boils down to transmitted bytes vs simplicity. I tend to lean towards simplicity. I'll run some simulations on this idea to validate that it actually works...
+This will total 74 bytes, which equals the current implementation of 72 + 2(count). We will get about the same result, but with a simpler implementation.
+
+One issue remains: How do we know if it's a mempool-only or a block-only? We have two ways to deal with this:
+
+1. If the we have the key in our mempool, we know it's a mempool-only, if not we know it's a block-only. 
+2. We can use for example bytewise addition instead of bitwise XOR for the data, so that value != -value.
+
+Both of these methods should work equally well. I tested method 2:
+
+			cells/diffs			cells/diffs			
+			4701/512			57/8			
+	KeyHashSum size	w/ count	w/o count	w/ count	w/ count	w/o count	w/o count
+	0		0.457						0.1186		
+	1		0.059		0.0897		0.0603		0.0627		0.0716		0.0641
+	2		0.0566		0.057		0.0599		0.0637		0.0632		0.0588
+	3		0.0592		0.0604		0.0566		0.0635		0.0602		0.0618
+	4		0.0582				0.0643		0.0602
+
+Here I use an explicit sliceindex, and it will definately waste some space since most transactions are only a handfull of slices, but it's purpose is clear and we don't have to "guess" the purity of a cell since we're not overloading slice index with keyHashSum. With this design, we do not need the TODOs and can instead just iterate through the iblt and extract the first pure cell we find. 
