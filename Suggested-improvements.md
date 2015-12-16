@@ -66,13 +66,18 @@ One issue remains: How do we know if it's a mempool-only or a block-only? We hav
 
 Both of these methods should work equally well. I tested method 2:
 
-			cells/diffs			cells/diffs			
-			4701/512			57/8			
-	KeyHashSum size	w/ count	w/o count	w/ count	w/ count	w/o count	w/o count
-	0		0.457						0.1186		
-	1		0.059		0.0897		0.0603		0.0627		0.0716		0.0641
-	2		0.0566		0.057		0.0599		0.0637		0.0632		0.0588
-	3		0.0592		0.0604		0.0566		0.0635		0.0602		0.0618
-	4		0.0582				0.0643		0.0602
+|                 | 4701 / 512   |                 | 57/8             |              |                 |                 |
+|-----------------|--------------|-----------------|------------------|--------------|-----------------|-----------------|
+| KeyHashSum size | with counter | without counter | with counter     | with counter | without counter | without counter |
+| 0               | 0.457        |                 | inf, fail, 0.126 | 0.1186       |                 |                 |
+| 1               | 0.059        | 0.0897          | 0.0603           | 0.0627       | 0.0716          | 0.0641          |
+| 2               | 0.0566       | 0.057           | 0.0599           | 0.0637       | 0.0632          | 0.0588          |
+| 3               | 0.0592       | 0.0604          | 0.0566           | 0.0635       | 0.0602          | 0.0618          |
+| 4               |              | 0.0582          |                  |              | 0.0643          | 0.0602          |
 
-Here I use an explicit sliceindex, and it will definately waste some space since most transactions are only a handfull of slices, but it's purpose is clear and we don't have to "guess" the purity of a cell since we're not overloading slice index with keyHashSum. With this design, we do not need the TODOs and can instead just iterate through the iblt and extract the first pure cell we find. 
+I included two of each test run of 57/8 (57 cells, 8 diffs) because they seem to vary a bit. What I'm comparing is
+
+1. Explicit counter with bitwise XOR and varying keyHashSum sizes
+2. No counter with bytewise add and varying keyHashSum sizes. Some values are missing above because they either didn't work at all, or they were not tested at all.
+
+I use an explicit sliceindex, and it will definately waste some space since most transactions are only a handfull of slices, but it's purpose is clear and we don't have to "guess" the purity of a cell since we're not overloading slice index with keyHashSum. With this design, we do not need the TODOs and can instead just iterate through the iblt and extract the first pure cell we find. 
